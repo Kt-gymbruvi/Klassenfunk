@@ -13,6 +13,7 @@ Tests: 2 Testdateien, 32 Tests grün (`npm test`); Build grün. SQL `kf_001` und
 
 ## Lokal, noch nicht veröffentlicht
 - **Wortwolke neu:** Frage in der Mitte, Wörter schweben darum und bleiben in Bewegung (`src/wortwolke.tsx`). Die Wolke füllt den freien Platz (Seitenverhältnis aus der echten Größe, kein Scrollen mehr auf breiten PC-Fenstern) – nur per Test geprüft, **noch nicht im Browser angesehen**.
+- **Wortwolke ohne Verluste (lokal):** Wörter werden bei Platzmangel verkleinert statt weggelassen (Raster-Fallback, Startgrößen nach Gesamtbedarf, bis 100 Wörter, Mindestschrift 1 cqw); Knopf „⛶ Vollbild“ in der Beamer-Kopfzeile. Nur per Test geprüft.
 - **Emojis ein/aus:** Schalter „😀 Emojis an“ in der Beamer-Kopfzeile (auf dem Gerät gemerkt). Die Einstellung geht per Echtzeit-Nachricht `einstellung` an die Handys (alle 8 s wiederholt, Standard „an“); das Handy blendet dann die Emoji-Leiste aus, der Beamer ignoriert Reaktionen zusätzlich. Tempo/Verständnis bleiben. Echtzeit-Weg nicht gegen die echte Datenbank erprobt.
 - **Ton am Beamer:** Lounge-Musik + dezente Effekte (`src/klang/`), 🔊/🔇-Schalter. Nur per Test geprüft, **Klang noch nicht gehört**.
 

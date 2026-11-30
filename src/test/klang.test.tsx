@@ -77,4 +77,15 @@ describe('Wortwolke: Anordnung', () => {
       }
     }
   })
+
+  it('verkleinert Wörter statt sie wegzulassen: 30 Wörter in sehr flacher, 60 in flacher Wolke', () => {
+    for (const [n, hoehe] of [[30, 30], [60, 40]]) {
+      const viele = Array.from({ length: n }, (_, i) => ({ schluessel: `Begriff${i}`, text: `Begriff${i}`, anzahl: 1 + (i % 5) }))
+      const l = legeWolkeAus('Was fällt dir zu DNA ein?', viele, hoehe)
+      expect(l.woerter).toHaveLength(n)
+      const kasten = l.woerter.map((w) => ({ x: w.x, y: w.y, b: w.text.length * w.schrift * 0.58 + 1.2, h: w.schrift * 1.2 + 0.6 }))
+      const ueber = (a: (typeof kasten)[number], b: (typeof kasten)[number]) => Math.abs(a.x - b.x) < (a.b + b.b) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2
+      kasten.forEach((a, i) => kasten.slice(i + 1).forEach((b) => expect(ueber(a, b)).toBe(false)))
+    }
+  })
 })

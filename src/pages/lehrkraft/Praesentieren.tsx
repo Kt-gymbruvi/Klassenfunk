@@ -44,6 +44,17 @@ export default function Praesentieren() {
       return true
     }
   })
+  // Vollbild für mehr Platz (wo der Browser es erlaubt)
+  const [vollbild, setVollbild] = useState(false)
+  useEffect(() => {
+    const merke = () => setVollbild(!!document.fullscreenElement)
+    document.addEventListener('fullscreenchange', merke)
+    return () => document.removeEventListener('fullscreenchange', merke)
+  }, [])
+  function vollbildUmschalten() {
+    if (document.fullscreenElement) void document.exitFullscreen?.()
+    else void document.documentElement.requestFullscreen?.().catch(() => undefined)
+  }
   const emojisRef = useRef(emojis)
   useEffect(() => {
     emojisRef.current = emojis
@@ -158,6 +169,11 @@ export default function Praesentieren() {
           >
             {emojis ? '😀 Emojis an' : '🚫 Emojis aus'}
           </button>
+          {document.fullscreenEnabled && (
+            <button type="button" onClick={vollbildUmschalten} aria-pressed={vollbild} className="rounded-xl bg-white/10 px-3 py-1.5 font-bold hover:bg-white/20" title="Vollbild: mehr Platz am Beamer">
+              {vollbild ? '⤡ Vollbild beenden' : '⛶ Vollbild'}
+            </button>
+          )}
           <TonSchalter />
           <Knopf art="leise" className="!py-2 !text-lg" onClick={beenden}>
             Beenden

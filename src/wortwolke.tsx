@@ -25,7 +25,9 @@ export interface WolkenLayout {
 
 export const BREITE = 100
 export const HOEHE = 50
-const MAX_WOERTER = 60
+const MAX_WOERTER = 100
+/** Kleinste Schrift (in cqw): Passt ein Wort nicht, wird es verkleinert – aber nicht unlesbar klein */
+const MIN_SCHRIFT = 1.0
 
 type Kasten = { x: number; y: number; b: number; h: number }
 const ueberlappt = (a: Kasten, b: Kasten, rand: number) => Math.abs(a.x - b.x) < (a.b + b.b) / 2 + rand && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + rand
@@ -50,11 +52,20 @@ export function legeWolkeAus(frage: string, woerter: Wort[], hoehe = HOEHE): Wol
   const liste = woerter.slice(0, MAX_WOERTER)
   const max = Math.max(1, ...liste.map((w) => w.anzahl))
   const belegt: Kasten[] = [mitte]
+  const raster: [number, number][] = []
+  for (let x = 2; x < BREITE; x += 2) for (let y = 1; y < hoehe; y += 1) raster.push([x, y])
+  raster.sort((a, b) => ((a[0] - BREITE / 2) / 1.9) ** 2 + (a[1] - hoehe / 2) ** 2 - (((b[0] - BREITE / 2) / 1.9) ** 2 + (b[1] - hoehe / 2) ** 2))
   const platziert: Platz[] = []
 
+  // Viele Wörter: alle Startgrößen gemeinsam verkleinern, damit die ersten nicht den ganzen Platz belegen
+  const grundSchrift = (w: Wort) => 2.4 + Math.pow(w.anzahl / max, 0.8) * 4.4
+  const bedarf = liste.reduce((summe, w) => summe + (w.text.length * grundSchrift(w) * 0.58 + 2) * (grundSchrift(w) * 1.2 + 1.4), 0)
+  const frei = BREITE * hoehe - mitte.b * mitte.h
+  const faktor = Math.min(1, Math.sqrt((0.22 * frei) / Math.max(1, bedarf)))
+
   for (const w of liste) {
-    let schrift = 2.4 + Math.pow(w.anzahl / max, 0.8) * 4.4
-    for (let versuch = 0; versuch < 7; versuch++, schrift *= 0.88) {
+    let schrift = Math.max(MIN_SCHRIFT, grundSchrift(w) * faktor)
+    for (; schrift >= MIN_SCHRIFT; schrift *= 0.9) {
       const b = w.text.length * schrift * 0.58 + 1.2
       const h = schrift * 1.2 + 0.6
       let fund: Kasten | null = null
@@ -62,6 +73,11 @@ export function legeWolkeAus(frage: string, woerter: Wort[], hoehe = HOEHE): Wol
         const winkel = k * 0.55
         const radius = 1 + k * 0.13
         const kasten = { x: BREITE / 2 + Math.cos(winkel) * radius * 1.9, y: hoehe / 2 + Math.sin(winkel) * radius, b, h }
+        if (imBild(kasten, hoehe) && !belegt.some((o) => ueberlappt(kasten, o, 0.8))) fund = kasten
+      }
+      // Die Spirale läuft in flachen Wolken größtenteils aus dem Bild: dann das ganze Bild dicht abtasten (von der Mitte nach außen)
+      for (let k = 0; k < raster.length && !fund; k++) {
+        const kasten = { x: raster[k][0], y: raster[k][1], b, h }
         if (imBild(kasten, hoehe) && !belegt.some((o) => ueberlappt(kasten, o, 0.8))) fund = kasten
       }
       if (fund) {
