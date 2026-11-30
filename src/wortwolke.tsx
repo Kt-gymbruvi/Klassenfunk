@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 
 // Wortwolke am Beamer: Die Frage steht in der Mitte, die genannten Wörter schweben darum herum
 // und bleiben ständig leicht in Bewegung. Größe = Häufigkeit. Antippen blendet ein Wort aus.
@@ -29,20 +29,23 @@ const MAX_WOERTER = 60
 
 type Kasten = { x: number; y: number; b: number; h: number }
 const ueberlappt = (a: Kasten, b: Kasten, rand: number) => Math.abs(a.x - b.x) < (a.b + b.b) / 2 + rand && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + rand
-const imBild = (k: Kasten) => k.x - k.b / 2 >= 1 && k.x + k.b / 2 <= BREITE - 1 && k.y - k.h / 2 >= 1 && k.y + k.h / 2 <= HOEHE - 1
+const imBild = (k: Kasten, hoehe: number) => k.x - k.b / 2 >= 1 && k.x + k.b / 2 <= BREITE - 1 && k.y - k.h / 2 >= 1 && k.y + k.h / 2 <= hoehe - 1
+/** Seitenverhältnis der Wolke: so hoch (in Einheiten der Breite 100) darf sie werden */
+const MIN_HOEHE = 30
+const MAX_HOEHE = 75
 
 /**
  * Legt die Wörter spiralförmig um die Frage herum aus (häufigste zuerst, also am nächsten an der Frage),
  * ohne dass sich etwas überlappt. Rein rechnerisch und ohne Zufall: gleiche Eingabe = gleiche Wolke.
  */
-export function legeWolkeAus(frage: string, woerter: Wort[]): WolkenLayout {
+export function legeWolkeAus(frage: string, woerter: Wort[], hoehe = HOEHE): WolkenLayout {
   // Frage-Kasten in der Mitte: je länger der Text, desto kleiner die Schrift
   const schriftFrage = frage.length <= 30 ? 3.4 : frage.length <= 70 ? 2.8 : frage.length <= 130 ? 2.2 : 1.8
   const maxBreite = 38
   const einzeilig = frage.length * schriftFrage * 0.52
   const zeilen = Math.max(1, Math.ceil(einzeilig / (maxBreite - 5)))
   const breiteFrage = Math.min(maxBreite, einzeilig + 5)
-  const mitte: Kasten = { x: BREITE / 2, y: HOEHE / 2, b: breiteFrage, h: zeilen * schriftFrage * 1.25 + 3.5 }
+  const mitte: Kasten = { x: BREITE / 2, y: hoehe / 2, b: breiteFrage, h: zeilen * schriftFrage * 1.25 + 3.5 }
 
   const liste = woerter.slice(0, MAX_WOERTER)
   const max = Math.max(1, ...liste.map((w) => w.anzahl))
@@ -58,8 +61,8 @@ export function legeWolkeAus(frage: string, woerter: Wort[]): WolkenLayout {
       for (let k = 0; k < 600 && !fund; k++) {
         const winkel = k * 0.55
         const radius = 1 + k * 0.13
-        const kasten = { x: BREITE / 2 + Math.cos(winkel) * radius * 1.9, y: HOEHE / 2 + Math.sin(winkel) * radius, b, h }
-        if (imBild(kasten) && !belegt.some((o) => ueberlappt(kasten, o, 0.8))) fund = kasten
+        const kasten = { x: BREITE / 2 + Math.cos(winkel) * radius * 1.9, y: hoehe / 2 + Math.sin(winkel) * radius, b, h }
+        if (imBild(kasten, hoehe) && !belegt.some((o) => ueberlappt(kasten, o, 0.8))) fund = kasten
       }
       if (fund) {
         belegt.push(fund)
@@ -103,11 +106,33 @@ export function Wortwolke({
   /** Farbklassen für den Frage-Kasten in der Mitte */
   frageKlasse: string
 }) {
-  const layout = useMemo(() => legeWolkeAus(frage, woerter), [frage, woerter])
+  // Die Wolke füllt den freien Platz (kein Scrollen): ihr Seitenverhältnis wird aus der echten Größe des Platzes bestimmt
+  const platz = useRef<HTMLDivElement>(null)
+  const [hoehe, setHoehe] = useState(HOEHE)
+  useLayoutEffect(() => {
+    const el = platz.current
+    if (!el) return
+    const messen = () => {
+      if (!el.clientWidth || !el.clientHeight) return // z. B. in Tests (jsdom)
+      const h = Math.round(Math.min(MAX_HOEHE, Math.max(MIN_HOEHE, (BREITE * el.clientHeight) / el.clientWidth)))
+      setHoehe(h)
+    }
+    messen()
+    if (typeof ResizeObserver === 'undefined') return
+    const beobachter = new ResizeObserver(messen)
+    beobachter.observe(el)
+    return () => beobachter.disconnect()
+  }, [])
+  const layout = useMemo(() => legeWolkeAus(frage, woerter, hoehe), [frage, woerter, hoehe])
   return (
-    <div className="flex flex-col gap-2">
-      {/* cqw = Prozent der Breite dieses Kastens: alles skaliert gleichmäßig mit der Bildschirmgröße */}
-      <div className="relative w-full overflow-hidden rounded-3xl bg-white/5" style={{ aspectRatio: `${BREITE} / ${HOEHE}`, containerType: 'inline-size' }}>
+    <div className="flex min-h-0 flex-1 flex-col">
+      {/* Platz: füllt, was übrig ist; die Wolke darin passt sich in der Breite oder Höhe an */}
+      <div ref={platz} className="relative min-h-[14rem] flex-1" style={{ containerType: 'size' }}>
+      {/* cqw = Prozent der Breite der Wolke: alles skaliert gleichmäßig mit der Bildschirmgröße */}
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl bg-white/5"
+        style={{ aspectRatio: `${BREITE} / ${hoehe}`, width: `min(100cqw, ${(100 * BREITE) / hoehe}cqh)`, containerType: 'inline-size' }}
+      >
         <p
           className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-[2cqw] px-[1.5cqw] py-[0.9cqw] text-center leading-tight font-extrabold break-words shadow-lg ${frageKlasse}`}
           style={{ left: '50%', top: '50%', width: `${layout.frage.breite}%`, fontSize: `${layout.frage.schrift}cqw` }}
@@ -119,7 +144,7 @@ export function Wortwolke({
             const s = streuung(w.schluessel)
             const stil = {
               left: `${w.x}%`,
-              top: `${(w.y / HOEHE) * 100}%`,
+              top: `${(w.y / hoehe) * 100}%`,
               fontSize: `${w.schrift}cqw`,
               '--dx': `${s.dx}cqw`,
               '--dy': `${s.dy}cqw`,
@@ -140,6 +165,7 @@ export function Wortwolke({
             )
           })}
         </ul>
+      </div>
       </div>
     </div>
   )

@@ -75,7 +75,7 @@ export function Ergebnis({
       // Die Frage steht in der Mitte, die Wörter schweben darum herum (Schlüssel = Wort, zum Ausblenden)
       const woerter = g.map((w) => ({ schluessel: w.text, text: w.text, anzahl: w.anzahl }))
       return (
-        <div className="flex flex-col gap-3">
+        <div className="flex min-h-0 flex-1 flex-col gap-3">
           <Wortwolke
             frage={folie.text}
             woerter={woerter}
@@ -83,7 +83,7 @@ export function Ergebnis({
             farben={TEXTFARBEN}
             frageKlasse="bg-white text-funk-petrol-dark"
           />
-          <p className="text-center text-lg text-white/50">Antippen blendet ein Wort aus.</p>
+          <p className="shrink-0 text-center text-lg text-white/50">Antippen blendet ein Wort aus.</p>
         </div>
       )
     }

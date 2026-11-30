@@ -166,6 +166,18 @@ describe('Präsentieren (Beamer)', () => {
     await user.click(screen.getAllByRole('button', { name: /beantwortet/i })[0])
     await waitFor(() => expect(aufrufe('kf_frage_markieren')[0]).toEqual({ p_frage: 2, p_versteckt: false, p_beantwortet: true }))
   })
+
+  it('Emojis lassen sich am Beamer ein- und ausschalten (und werden gemerkt)', async () => {
+    const user = userEvent.setup()
+    localStorage.removeItem('klassenfunk-emojis')
+    rpcAntworten({ kf_ergebnisse: () => basis() })
+    zeige(`/leiten/sitzung/${SITZUNG}`)
+    await user.click(await screen.findByRole('button', { name: '😀 Emojis an' }))
+    expect(screen.getByRole('button', { name: '🚫 Emojis aus' })).toBeInTheDocument()
+    expect(localStorage.getItem('klassenfunk-emojis')).toBe('aus')
+    await user.click(screen.getByRole('button', { name: '🚫 Emojis aus' }))
+    expect(localStorage.getItem('klassenfunk-emojis')).toBe('an')
+  })
 })
 
 describe('Mitmachen (Handy)', () => {

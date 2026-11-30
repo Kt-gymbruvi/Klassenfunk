@@ -66,4 +66,15 @@ describe('Wortwolke: Anordnung', () => {
     const ueber = (a: (typeof kasten)[number], b: (typeof kasten)[number]) => Math.abs(a.x - b.x) < (a.b + b.b) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2
     kasten.forEach((a, i) => kasten.slice(i + 1).forEach((b) => expect(ueber(a, b)).toBe(false)))
   })
+
+  it('passt sich flachen und hohen Plätzen an: alles bleibt im Bild', () => {
+    for (const hoehe of [30, 40, 60, 75]) {
+      const l = legeWolkeAus('Was fällt dir zu DNA ein?', woerter, hoehe)
+      expect(l.woerter.length).toBeGreaterThan(0)
+      for (const w of l.woerter) {
+        expect(w.y + (w.schrift * 1.2 + 0.6) / 2).toBeLessThanOrEqual(hoehe - 1)
+        expect(w.y - (w.schrift * 1.2 + 0.6) / 2).toBeGreaterThanOrEqual(1)
+      }
+    }
+  })
 })

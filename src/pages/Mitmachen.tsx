@@ -117,7 +117,8 @@ function Sitzung({ t, verlassen }: { t: Teilnahme; verlassen: () => void }) {
       setFehler(fehlerText(err))
     }
   }, [t, verlassen])
-  const senden = useSitzungsKanal(t.sitzung_id, { aktualisieren: laden })
+  const [emojisErlaubt, setEmojisErlaubt] = useState(true) // bis die Lehrkraft es anders einstellt
+  const senden = useSitzungsKanal(t.sitzung_id, { aktualisieren: laden, einstellung: (x) => typeof x?.emojis === 'boolean' && setEmojisErlaubt(x.emojis) })
   useRegelmaessig(laden, 2000, z !== null)
 
   // Neue Folie: Eingabe zurücksetzen, alte Fehlermeldung weg
@@ -215,7 +216,7 @@ function Sitzung({ t, verlassen }: { t: Teilnahme; verlassen: () => void }) {
       <Einpassen key={`${z?.folie_nr}-${bearbeiten}`} minimum={0.6}>
         {inhalt}
       </Einpassen>
-      {z && <Rueckmeldung t={t} senden={senden} />}
+      {z && <Rueckmeldung t={t} senden={senden} emojis={emojisErlaubt} />}
     </main>
   )
 }
@@ -511,7 +512,7 @@ function FragenDerKlasse({ z, t, offen, geaendert }: { z: Zustand; t: Teilnahme;
 }
 
 /** Unten: Reaktionen und Tempo-/Verständnis-Barometer (nur Echtzeit-Nachrichten, nichts gespeichert) */
-function Rueckmeldung({ t, senden }: { t: Teilnahme; senden: (event: 'reaktion' | 'barometer', payload: object) => void }) {
+function Rueckmeldung({ t, senden, emojis }: { t: Teilnahme; senden: (event: 'reaktion' | 'barometer', payload: object) => void; emojis: boolean }) {
   const [offen, setOffen] = useState(false)
   const [b, setB] = useState<Pick<Barometer, 'tempo' | 'verstanden'>>({ tempo: null, verstanden: null })
   const [gesperrt, setGesperrt] = useState(false)
@@ -533,13 +534,13 @@ function Rueckmeldung({ t, senden }: { t: Teilnahme; senden: (event: 'reaktion' 
   return (
     <section className="shrink-0 rounded-2xl bg-funk-petrol-dark/70 p-2" aria-label="Rückmeldung">
       <div className="flex items-center justify-between gap-1">
-        {REAKTIONEN.map((r) => (
+        {emojis && REAKTIONEN.map((r) => (
           <button key={r} type="button" onClick={() => reaktion(r)} aria-label={`Reaktion ${r}`} className="min-w-0 flex-1 rounded-xl py-1 text-[clamp(1.25rem,7vw,1.875rem)] active:scale-90 disabled:opacity-40" disabled={gesperrt}>
             {r}
           </button>
         ))}
-        <button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen} className="shrink-0 rounded-xl bg-white/10 px-2.5 py-2 text-base font-bold">
-          {offen ? '▾' : 'Tempo'}
+        <button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen} className={`shrink-0 rounded-xl bg-white/10 px-2.5 py-2 text-base font-bold ${emojis ? '' : 'w-full'}`}>
+          {offen ? '▾' : emojis ? 'Tempo' : 'Tempo & Verständnis'}
         </button>
       </div>
       {offen && (

@@ -36,6 +36,23 @@ export default function Praesentieren() {
   const [reaktionen, setReaktionen] = useState<{ id: number; emoji: string; x: number }[]>([])
   const barometer = useRef(new Map<string, Barometer & { zeit: number }>())
   const [, setTick] = useState(0)
+  // Emoji-Reaktionen der Klasse erlaubt? Wird auf dem Gerät der Lehrkraft gemerkt und an die Handys gesendet.
+  const [emojis, setEmojis] = useState(() => {
+    try {
+      return localStorage.getItem('klassenfunk-emojis') !== 'aus'
+    } catch {
+      return true
+    }
+  })
+  const emojisRef = useRef(emojis)
+  useEffect(() => {
+    emojisRef.current = emojis
+    try {
+      localStorage.setItem('klassenfunk-emojis', emojis ? 'an' : 'aus')
+    } catch {
+      /* egal */
+    }
+  }, [emojis])
 
   const laden = useCallback(async () => {
     if (!id) return
@@ -50,7 +67,7 @@ export default function Praesentieren() {
   const senden = useSitzungsKanal(id, {
     aktualisieren: laden,
     reaktion: (r) => {
-      if (typeof r?.emoji !== 'string' || r.emoji.length > 8) return
+      if (!emojisRef.current || typeof r?.emoji !== 'string' || r.emoji.length > 8) return
       const neu = { id: Math.random(), emoji: r.emoji, x: 10 + Math.random() * 80 }
       setReaktionen((l) => [...l.slice(-25), neu])
       setTimeout(() => setReaktionen((l) => l.filter((x) => x.id !== neu.id)), 3500)
@@ -62,6 +79,8 @@ export default function Praesentieren() {
     },
   })
   useRegelmaessig(laden, 1500)
+  // Einstellung an die Handys senden: bei jeder Änderung und alle 8 Sekunden (damit auch später Beigetretene sie bekommen)
+  useRegelmaessig(() => senden('einstellung', { emojis }), 8000)
 
   // Ton am Beamer: Lounge-Musik solange gewartet oder abgestimmt wird (nicht auf Info-Folien – dort läuft evtl. ein Video)
   const lounge = e ? qrGross || (e.folie.typ !== 'info' && e.abstimmung_offen) : false
@@ -130,6 +149,15 @@ export default function Praesentieren() {
           </button>
           <span className="text-white/75">👥 {e.teilnehmer}</span>
           <BarometerAnzeige werte={aktuell} />
+          <button
+            type="button"
+            onClick={() => setEmojis((a) => !a)}
+            aria-pressed={emojis}
+            title={emojis ? 'Emoji-Reaktionen der Klasse sind erlaubt – antippen zum Ausschalten' : 'Emoji-Reaktionen der Klasse sind aus – antippen zum Einschalten'}
+            className="rounded-xl bg-white/10 px-3 py-1.5 font-bold hover:bg-white/20"
+          >
+            {emojis ? '😀 Emojis an' : '🚫 Emojis aus'}
+          </button>
           <TonSchalter />
           <Knopf art="leise" className="!py-2 !text-lg" onClick={beenden}>
             Beenden

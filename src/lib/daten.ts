@@ -135,15 +135,18 @@ export function useRegelmaessig(fn: () => void, ms: number, aktiv = true) {
 
 export type Reaktion = { emoji: string }
 export type Barometer = { teilnehmer: string; tempo: -1 | 0 | 1 | null; verstanden: 0 | 1 | 2 | null }
-export const REAKTIONEN = ['👍', '❤️', '😮', '😂', '🤔', '👏'] as const
+/** Einstellung der Lehrkraft für die Handys (nur Echtzeit, nicht gespeichert): dürfen Emoji-Reaktionen gesendet werden? */
+export type Einstellung = { emojis: boolean }
+export const REAKTIONEN =['👍', '❤️', '😮', '😂', '🤔', '👏'] as const
 
 /**
- * Kanal einer Sitzung: „aktualisieren“ (Daten neu laden), „reaktion“ (Emoji) und „barometer“ (Tempo/Verstanden).
+ * Kanal einer Sitzung: „aktualisieren“ (Daten neu laden), „reaktion“ (Emoji), „barometer“ (Tempo/Verstanden)
+ * und „einstellung“ (Emojis erlaubt?, von der Lehrkraft).
  * Reaktionen und Barometer werden nirgends gespeichert.
  */
 export function useSitzungsKanal(
   sitzungId: string | undefined,
-  handler: { aktualisieren?: () => void; reaktion?: (r: Reaktion) => void; barometer?: (b: Barometer) => void },
+  handler: { aktualisieren?: () => void; reaktion?: (r: Reaktion) => void; barometer?: (b: Barometer) => void; einstellung?: (e: Einstellung) => void },
 ) {
   const kanalRef = useRef<RealtimeChannel | null>(null)
   const h = useRef(handler)
@@ -157,6 +160,7 @@ export function useSitzungsKanal(
       .on('broadcast', { event: 'aktualisieren' }, () => h.current.aktualisieren?.())
       .on('broadcast', { event: 'reaktion' }, ({ payload }) => h.current.reaktion?.(payload as Reaktion))
       .on('broadcast', { event: 'barometer' }, ({ payload }) => h.current.barometer?.(payload as Barometer))
+      .on('broadcast', { event: 'einstellung' }, ({ payload }) => h.current.einstellung?.(payload as Einstellung))
       .subscribe()
     kanalRef.current = kanal
     return () => {
@@ -164,7 +168,7 @@ export function useSitzungsKanal(
       supabase?.removeChannel(kanal)
     }
   }, [sitzungId])
-  return useCallback((event: 'aktualisieren' | 'reaktion' | 'barometer', payload: object = {}) => {
+  return useCallback((event: 'aktualisieren' | 'reaktion' | 'barometer' | 'einstellung', payload: object = {}) => {
     kanalRef.current?.send({ type: 'broadcast', event, payload })
   }, [])
 }
