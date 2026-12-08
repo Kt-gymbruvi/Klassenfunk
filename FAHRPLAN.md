@@ -28,5 +28,9 @@
 
 Etappen A–D sind seit 07.11.2026 veröffentlicht (SQL kf_001 ausgeführt, Kachel auf der Startseite).
 
+## Etappe F – Vorlagen (lokal, nicht veröffentlicht)
+- „Aus Vorlage“: Ein-/Ausstiegstickets als Kopie anlegen, [Platzhalter] ersetzen, Hinweis im Editor.
+- Offen: Vorlage E3, ggf. Ergänzung E2.
+
 ## Ideen für später
 - Bilder auch auf Abstimmungsfolien, Quiz-Folie mit richtiger Antwort, Ergebnisse als PDF/Bild exportieren, Präsentation per Link teilen.

@@ -15,6 +15,7 @@ Tests: 2 Testdateien, 32 Tests grün (`npm test`); Build grün. SQL `kf_001` und
 - **Wortwolke neu:** Frage in der Mitte, Wörter schweben darum und bleiben in Bewegung (`src/wortwolke.tsx`). Die Wolke füllt den freien Platz (Seitenverhältnis aus der echten Größe, kein Scrollen mehr auf breiten PC-Fenstern) – nur per Test geprüft, **noch nicht im Browser angesehen**.
 - **Wortwolke ohne Verluste (lokal):** Wörter werden bei Platzmangel verkleinert statt weggelassen (Raster-Fallback, Startgrößen nach Gesamtbedarf, bis 100 Wörter, Mindestschrift 1 cqw); Knopf „⛶ Vollbild“ in der Beamer-Kopfzeile. Nur per Test geprüft.
 - **Emojis ein/aus:** Schalter „😀 Emojis an“ in der Beamer-Kopfzeile (auf dem Gerät gemerkt). Die Einstellung geht per Echtzeit-Nachricht `einstellung` an die Handys (alle 8 s wiederholt, Standard „an“); das Handy blendet dann die Emoji-Leiste aus, der Beamer ignoriert Reaktionen zusätzlich. Tempo/Verständnis bleiben. Echtzeit-Weg nicht gegen die echte Datenbank erprobt.
+- **Aus Vorlage (08.12.2026):** Knopf „⧉ Aus Vorlage“ neben „+ Neue Präsentation“; Vorlagen für Ein-/Ausstiegstickets als Daten in `src/lib/vorlagen.ts` (keine DB, keine Migration). Wahl legt über `kf_praesentation_speichern` eine normale Kopie „<Name> – bitte anpassen“ an und öffnet sie im Editor; Editor zeigt einen Hinweis, solange [Platzhalter] vorkommen. Bisher 6 Vorlagen (E1, E2, A1–A4); **E3 fehlt noch, E2 nur mit Umfrage** (Vorgabe war unvollständig). Nur per Test geprüft.
 - **Ton am Beamer:** Lounge-Musik + dezente Effekte (`src/klang/`), 🔊/🔇-Schalter. Nur per Test geprüft, **Klang noch nicht gehört**.
 
 ## Struktur
@@ -23,7 +24,7 @@ src/App.tsx, main.tsx, components.tsx, einpassen.tsx, index.css
 src/pages/            Startseite.tsx, Mitmachen.tsx (Handy)
 src/pages/lehrkraft/  Anmelden, Liste, Editor, MedienFeld, Praesentieren (Beamer), Passwort
 src/ansicht/          Ergebnis.tsx
-src/lib/              daten.ts, folien.ts, medien.ts, auth.tsx, supabase.ts, schluessel.ts
+src/lib/              daten.ts, folien.ts, vorlagen.ts, medien.ts, auth.tsx, supabase.ts, schluessel.ts
 src/test/             app.test.tsx (UI), fakeSupabase.ts, sql/ (PGlite)
 supabase/             EINRICHTUNG.md, migrations/kf_001_klassenfunk.sql, kf_002_medien.sql
 ```

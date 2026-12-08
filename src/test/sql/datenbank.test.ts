@@ -1,5 +1,6 @@
 // @vitest-environment node
 import type { PGlite } from '@electric-sql/pglite'
+import { VORLAGEN, folienAusVorlage, titelAusVorlage } from '../../lib/vorlagen.ts'
 import { ANONYM, LEHRKRAFT_A, LEHRKRAFT_B, als, lehrkraft, neueDatenbank, rpc } from './datenbank.ts'
 
 const A = lehrkraft(LEHRKRAFT_A)
@@ -47,6 +48,13 @@ describe('Klassenfunk-Datenbank', () => {
         await expect(rpc(db, A, 'kf_praesentation_speichern', [null, 'Kaputt', json([f])])).rejects.toThrow(/check/)
       }
     })
+  })
+
+  it('alle Vorlagen bestehen die Datenbankprüfung (kf_folie_gueltig)', async () => {
+    for (const v of VORLAGEN) {
+      const id = await rpc<string>(db, A, 'kf_praesentation_speichern', [null, titelAusVorlage(v), json(folienAusVorlage(v))])
+      expect(await als(db, A, 'select count(*)::int as n from public.kf_folien where praesentation_id = $1', [id])).toEqual([{ n: v.folien.length }])
+    }
   })
 
   describe('Live-Sitzung', () => {

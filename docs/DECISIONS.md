@@ -32,3 +32,8 @@ Neue Entscheidungen oben anfügen: Datum, Entscheidung, Grund, verworfene Altern
 ## Wortwolke und Ton
 - **Wortwolke:** Die Frage steht in der Mitte, die Wörter schweben darum herum und bleiben leicht in Bewegung (`src/wortwolke.tsx`, identisch zu Quizzo; Layout rein rechnerisch, Animation per CSS, aus bei „Bewegung reduzieren“). Solange noch keine Wörter da sind, bleibt die Frage als Überschrift stehen.
 - **Ton nur am Beamer:** Lounge-Schleife (E-Piano, Swing, Besen – `src/klang/lounge.ts`) läuft in der Wartephase und solange abgestimmt wird, nicht auf Info-Folien (dort kann ein Video laufen). Dezente Effekte: Glöckchen bei neuer Antwort, Folienwechsel, Abstimmung auf/zu. Erzeugt mit der Web-Audio-API (`src/klang/motor.ts`, gleiche Datei wie in Quizzo), keine Audiodateien. 🔊/🔇-Schalter, Wahl im localStorage.
+
+## 2026-12-08 – Vorlagen als Code-Daten
+- Vorlagen liegen in `src/lib/vorlagen.ts`, nicht in der Datenbank: keine Migration, keine RLS-Fragen, versioniert mit dem Code. „Aus Vorlage“ nutzt denselben Speicherweg wie „Kopieren“ (`kf_praesentation_speichern` mit `p_id = null`); danach ist es eine ganz normale Präsentation der Lehrkraft.
+- Tests prüfen jede Vorlage gegen `pruefePraesentation` und gegen `kf_folie_gueltig` (PGlite).
+- Folien haben kein Notizfeld – Lösungen von Umfragen stehen daher nicht in der Vorlage (Umfragen kennen ohnehin kein „richtig“).
