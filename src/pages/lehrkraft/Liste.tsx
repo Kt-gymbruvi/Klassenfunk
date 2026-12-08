@@ -4,6 +4,7 @@ import { Knopf, LehrkraftKopf, Meldung } from '../../components.tsx'
 import { ladePraesentation, ladePraesentationen, loeschePraesentation, speicherePraesentation, starteSitzung, type PraesentationKurz } from '../../lib/daten.ts'
 import { raeumeBilderAuf } from '../../lib/medien.ts'
 import { fehlerText } from '../../lib/supabase.ts'
+import { VORLAGEN, folienAusVorlage, titelAusVorlage, type Vorlage } from '../../lib/vorlagen.ts'
 
 const datum = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -14,6 +15,8 @@ export default function Liste() {
   const [liste, setListe] = useState<PraesentationKurz[] | null>(null)
   const [fehler, setFehler] = useState<string | null>(null)
   const [startet, setStartet] = useState<string | null>(null)
+  const [vorlagenOffen, setVorlagenOffen] = useState(false)
+  const [legtAn, setLegtAn] = useState(false)
 
   const laden = useCallback(() => {
     ladePraesentationen()
@@ -45,6 +48,16 @@ export default function Liste() {
       setFehler(fehlerText(e))
     }
   }
+  async function ausVorlage(v: Vorlage) {
+    setLegtAn(true)
+    try {
+      const id = await speicherePraesentation(null, titelAusVorlage(v), folienAusVorlage(v))
+      navigate(`/leiten/praesentation/${id}`)
+    } catch (e) {
+      setFehler(fehlerText(e))
+      setLegtAn(false)
+    }
+  }
   async function loeschen(p: PraesentationKurz) {
     if (!window.confirm(`Präsentation „${p.titel}“ wirklich löschen? Das kann nicht rückgängig gemacht werden.`)) return
     try {
@@ -61,13 +74,19 @@ export default function Liste() {
       <LehrkraftKopf />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-4xl font-extrabold">Meine Präsentationen</h2>
-        <Link
+        <div className="flex flex-wrap gap-3">
+          <Knopf art="leise" onClick={() => setVorlagenOffen((o) => !o)} aria-expanded={vorlagenOffen} className="!px-6 !py-3">
+            ⧉ Aus Vorlage
+          </Knopf>
+          <Link
           to="/leiten/praesentation/neu"
           className="rounded-2xl bg-funk-koralle px-6 py-3 text-xl font-extrabold text-funk-petrol-dark shadow-[0_5px_0_var(--color-funk-koralle-dark)] active:translate-y-1 active:shadow-none"
         >
           + Neue Präsentation
-        </Link>
+          </Link>
+        </div>
       </div>
+      {vorlagenOffen && <Vorlagenwahl waehle={ausVorlage} gesperrt={legtAn} />}
       {hinweis && <Meldung art="erfolg">{hinweis}</Meldung>}
       {fehler && <Meldung art="fehler">{fehler}</Meldung>}
       {liste === null && !fehler && <p className="text-2xl text-white/70">Wird geladen …</p>}
@@ -103,5 +122,37 @@ export default function Liste() {
         </ul>
       )}
     </main>
+  )
+}
+
+function Vorlagenwahl({ waehle, gesperrt }: { waehle: (v: Vorlage) => void; gesperrt: boolean }) {
+  return (
+    <section aria-label="Vorlagen" className="flex flex-col gap-5 rounded-3xl bg-funk-petrol-light/70 p-5 ring-1 ring-white/10">
+      <p className="text-lg text-white/75">Wähle eine Vorlage – du bekommst eine eigene Kopie und ersetzt nur noch die [Platzhalter].</p>
+      {(['Einstieg', 'Ausstieg'] as const).map((gruppe) => (
+        <div key={gruppe} className="flex flex-col gap-3">
+          <h3 className="text-2xl font-extrabold text-funk-koralle">{gruppe}</h3>
+          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {VORLAGEN.filter((v) => v.gruppe === gruppe).map((v) => (
+              <li key={v.id}>
+                <button
+                  type="button"
+                  onClick={() => waehle(v)}
+                  disabled={gesperrt}
+                  aria-label={`Vorlage ${v.name} verwenden`}
+                  className="flex h-full w-full flex-col gap-1 rounded-2xl bg-funk-petrol-dark/60 px-4 py-3 text-left ring-1 ring-white/15 hover:ring-funk-koralle disabled:opacity-50"
+                >
+                  <span className="text-xl font-extrabold">{v.name}</span>
+                  <span className="text-base text-white/80">{v.zweck}</span>
+                  <span className="text-sm text-white/60">
+                    {v.dauer} · {v.folien.length} {v.folien.length === 1 ? 'Folie' : 'Folien'}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
   )
 }

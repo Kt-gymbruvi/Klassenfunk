@@ -93,6 +93,53 @@ describe('Liste', () => {
   })
 })
 
+describe('Aus Vorlage', () => {
+  it('zeigt Vorlagen nach Einstieg/Ausstieg, legt eine Kopie an und öffnet sie mit Platzhalter-Hinweis', async () => {
+    setzeFakeZurueck(eingeloggteSession())
+    const user = userEvent.setup()
+    let gespeichert: { titel: string; folien: Folie[] } | null = null
+    fakeSupabase.from.mockImplementation(() =>
+      abfrage(gespeichert ? { data: { titel: gespeichert.titel, kf_folien: gespeichert.folien.map((f, position) => ({ ...f, position })) }, error: null } : { data: [], error: null }),
+    )
+    rpcAntworten({
+      kf_praesentation_speichern: (a: Args) => {
+        gespeichert = { titel: a.p_titel as string, folien: a.p_folien as Folie[] }
+        return 'p-neu'
+      },
+    })
+    zeige('/leiten')
+    await user.click(await screen.findByRole('button', { name: /Aus Vorlage/ }))
+    const wahl = screen.getByRole('region', { name: 'Vorlagen' })
+    expect(within(wahl).getByRole('heading', { name: 'Einstieg' })).toBeInTheDocument()
+    expect(within(wahl).getByRole('heading', { name: 'Ausstieg' })).toBeInTheDocument()
+    const knopf = within(wahl).getByRole('button', { name: 'Vorlage Hinge-Frage verwenden' })
+    expect(knopf).toHaveTextContent('Verständnis der Kernidee prüfen')
+    expect(knopf).toHaveTextContent('2–3 Min. · 2 Folien')
+    await user.click(knopf)
+
+    await waitFor(() => expect(aufrufe('kf_praesentation_speichern')).toHaveLength(1))
+    const args = aufrufe('kf_praesentation_speichern')[0]
+    expect(args.p_id).toBeNull()
+    expect(args.p_titel).toBe('Hinge-Frage – bitte anpassen')
+    expect(args.p_folien).toEqual([
+      { typ: 'auswahl', text: '[Frage zur Kernidee]', inhalt: { optionen: ['[Antwort A]', '[Antwort B]', '[Antwort C]', '[Antwort D]'], mehrfach: false } },
+      { typ: 'skala', text: 'Wie sicher bist du dir?', inhalt: { aussagen: ['Ich bin mir bei meiner Antwort sicher.'], links: 'stimme nicht zu', rechts: 'stimme voll zu' } },
+    ])
+    // öffnet sich im Editor
+    expect(await screen.findByDisplayValue('Hinge-Frage – bitte anpassen')).toBeInTheDocument()
+    expect(screen.getByText(/enthält noch Platzhalter/)).toBeInTheDocument()
+
+    // Platzhalter ersetzen → Hinweis verschwindet
+    await user.clear(screen.getByLabelText('Text Folie 1'))
+    await user.type(screen.getByLabelText('Text Folie 1'), 'Was passiert mit der Masse beim Verbrennen?')
+    for (let i = 1; i <= 4; i++) {
+      await user.clear(screen.getByLabelText(`Folie 1 Antwort ${i}`))
+      await user.type(screen.getByLabelText(`Folie 1 Antwort ${i}`), `Möglichkeit ${i}`)
+    }
+    expect(screen.queryByText(/enthält noch Platzhalter/)).not.toBeInTheDocument()
+  })
+})
+
 describe('Präsentieren (Beamer)', () => {
   const basis = (mehr: Partial<Ergebnisse> = {}): Ergebnisse => ({
     id: SITZUNG,

@@ -5,6 +5,7 @@ import { ladePraesentation, speicherePraesentation } from '../../lib/daten.ts'
 import { FOLIENTYPEN, GRENZEN, TYP_REIHENFOLGE, neueFolie, pruefePraesentation, wechsleTyp, type Folie, type FolienTyp } from '../../lib/folien.ts'
 import { raeumeBilderAuf } from '../../lib/medien.ts'
 import { fehlerText } from '../../lib/supabase.ts'
+import { hatPlatzhalter } from '../../lib/vorlagen.ts'
 import { MedienFeld } from './MedienFeld.tsx'
 
 const feld = 'w-full rounded-xl bg-white px-3 py-2 text-lg text-funk-petrol-dark placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-funk-koralle/60'
@@ -79,6 +80,11 @@ export default function Editor() {
             ))}
           </ul>
         </div>
+      )}
+      {folien && hatPlatzhalter(titel, folien) && (
+        <p role="status" className="rounded-2xl bg-funk-koralle/20 px-5 py-3 text-lg font-semibold ring-2 ring-funk-koralle/60">
+          Diese Präsentation enthält noch Platzhalter in [eckigen Klammern] – bitte ersetzen.
+        </p>
       )}
       {!folien && !fehler.length && <p className="text-2xl text-white/70">Wird geladen …</p>}
 
