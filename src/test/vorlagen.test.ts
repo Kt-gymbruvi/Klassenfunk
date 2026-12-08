@@ -2,10 +2,10 @@ import { GRENZEN, bereinigeFolie, pruefePraesentation } from '../lib/folien.ts'
 import { VORLAGEN, folienAusVorlage, hatPlatzhalter, titelAusVorlage } from '../lib/vorlagen.ts'
 
 describe('Vorlagen', () => {
-  it('Einstieg und Ausstieg, eindeutige Kennungen', () => {
+  it('sieben Vorlagen: 3 × Einstieg, 4 × Ausstieg, eindeutige Kennungen', () => {
     expect(new Set(VORLAGEN.map((v) => v.id)).size).toBe(VORLAGEN.length)
-    expect(VORLAGEN.filter((v) => v.gruppe === 'Einstieg').length).toBeGreaterThan(0)
-    expect(VORLAGEN.filter((v) => v.gruppe === 'Ausstieg').length).toBeGreaterThan(0)
+    expect(VORLAGEN.filter((v) => v.gruppe === 'Einstieg').map((v) => v.name)).toEqual(['Vorwissen sammeln', 'Diagnose', 'Rückblick'])
+    expect(VORLAGEN.filter((v) => v.gruppe === 'Ausstieg').map((v) => v.name)).toEqual(['Mitnehmen & Fragen', 'Ich-kann-Check', 'Hinge-Frage', 'Sport: Wie war die Stunde?'])
   })
 
   it.each(VORLAGEN.map((v) => [v.name, v] as const))('%s hält alle Grenzen der Folientypen ein', (_, v) => {

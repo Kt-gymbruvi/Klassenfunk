@@ -34,7 +34,21 @@ export const VORLAGEN: Vorlage[] = [
     name: 'Diagnose',
     zweck: 'Fehlvorstellung vor dem Unterricht aufdecken',
     dauer: '2 Min.',
-    folien: [{ typ: 'auswahl', text: '[Frage zum neuen Thema]', inhalt: { optionen: [...ABCD], mehrfach: false } }],
+    folien: [
+      { typ: 'auswahl', text: '[Frage zum neuen Thema]', inhalt: { optionen: [...ABCD], mehrfach: false } },
+      { typ: 'skala', text: 'Wie sicher bist du dir?', inhalt: { aussagen: ['Ich bin mir bei meiner Antwort sicher.'], ...ZUSTIMMUNG } },
+    ],
+  },
+  {
+    id: 'e3',
+    gruppe: 'Einstieg',
+    name: 'Rückblick',
+    zweck: 'Abruf zur letzten Stunde',
+    dauer: '2–3 Min.',
+    folien: [
+      { typ: 'offen', text: 'Erkläre in einem Satz: [Kernfrage der letzten Stunde]', inhalt: { max_zeichen: 140, mehrfach: false } },
+      { typ: 'auswahl', text: '[Frage zur letzten Stunde]', inhalt: { optionen: [...ABCD], mehrfach: false } },
+    ],
   },
   {
     id: 'a1',
