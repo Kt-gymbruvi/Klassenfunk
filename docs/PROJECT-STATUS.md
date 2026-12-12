@@ -3,6 +3,11 @@
 Stand: 10.11.2026 · live unter https://kt-gymbruvi.github.io/Klassenfunk/ · `main` = `origin/main` (`3d76924`)
 Tests: 2 Testdateien, 32 Tests grün (`npm test`); Build grün. SQL `kf_001` und `kf_002` in Produktion ausgeführt (lesend geprüft).
 
+## Rückweg zur Lehrraum-Tafel – 12.12.2026 (Zweig `claude/brave-archimedes-lfzqbg`, nicht veröffentlicht)
+- Aus der Lehrraum-Tafel gestartet (`?tafel=frei` bzw. `?tafel=<Klassenkennung>`): Die Beamer-Ansicht zeigt **„‹ Tafel“** statt „🏠 Homepage“; der Knopf schließt den Tab (oder öffnet die Tafel im selben Tab). **„Beenden“** führt danach direkt zurück zur Tafel. Ohne den Zusatz unverändert.
+- Neu `src/lib/tafel.ts`, `ZurTafel` in `components.tsx`, `Praesentieren.tsx`. Keine Migration.
+- Tests: 2 neue in `app.test.tsx`; 55 Tests grün, Build grün. Im Chromium geprüft: Knopf in der Beitreten-Ansicht. Nicht geprüft: Safari auf dem iPad.
+
 ## Implementiert (alles veröffentlicht)
 - **Startseite** mit „Mitmachen“ und „Präsentieren“; Knopf „🏠 Homepage“ (kt-gymbruvi.github.io) in jeder Ansicht oben links.
 - **Lehrkraft:** Anmeldung mit Quizzo-Konto, Passwort ändern; Präsentationen anlegen, bearbeiten, kopieren, löschen.

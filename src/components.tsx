@@ -36,6 +36,24 @@ export function Marke({ klein = false }: { klein?: boolean }) {
 export const HOMEPAGE = 'https://kt-gymbruvi.github.io/'
 
 /** Kleiner Knopf zur Homepage – steht in jeder Ansicht oben links in der Ecke. */
+/** „‹ Tafel“: zurück zur Lehrraum-Tafel, wenn die Sitzung dort gestartet wurde (`useRueckweg` in lib/tafel.ts) */
+export function ZurTafel({ adresse, zurueck, ecke = false }: { adresse: string; zurueck: (adresse: string) => void; ecke?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={() => zurueck(adresse)}
+      title="Zurück zur Tafel – die Sitzung läuft weiter, bis du sie beendest"
+      aria-label="Zurück zur Tafel"
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5 text-lg font-semibold text-white/90 ring-1 ring-white/15 hover:bg-white/20 hover:text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-white ${
+        ecke ? 'absolute top-3 left-3 z-20' : ''
+      }`}
+    >
+      <span aria-hidden="true">‹</span>
+      <span>Tafel</span>
+    </button>
+  )
+}
+
 export function ZurHomepage({ ecke = false }: { ecke?: boolean }) {
   return (
     <a

@@ -2,6 +2,9 @@
 
 Neue Entscheidungen oben anfügen: Datum, Entscheidung, Grund, verworfene Alternativen.
 
+## 2026-12-12 – Rückweg zur Lehrraum-Tafel
+- Nur die Klassenkennung kommt über die Adresse (`frei` oder 8–64 Hex-Zeichen), die Adresse der Tafel baut der Klassenfunk selbst. Zurück = Tab schließen, sonst Tafel im selben Tab. „‹ Tafel“ ersetzt in diesem Fall „🏠 Homepage“ (Ausnahme von der Regel „jede Ansicht hat 🏠 Homepage“, nur wenn aus der Tafel gestartet).
+
 ## 2026-11-08 – Info-Folie: Text und Medium je eine Hälfte
 - Auf Wunsch der Lehrkraft immer zwei gleich große Spalten (CSS-Grid `minmax(0,1fr)` ×2), Bild mit `object-contain` eingepasst, nie beschnitten. Ohne Text füllt das Medium die ganze Breite.
 - Verworfen: Flexbox mit `flex-1` – das Innenabstand-Polster des Textfelds machte die Spalten ungleich breit.

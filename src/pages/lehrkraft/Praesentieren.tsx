@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import QRCode from 'qrcode'
-import { Knopf, Marke, Meldung, ZurHomepage } from '../../components.tsx'
+import { Knopf, Marke, Meldung, ZurHomepage, ZurTafel } from '../../components.tsx'
+import { useRueckweg, zurTafel } from '../../lib/tafel.ts'
 import { Einpassen } from '../../einpassen.tsx'
 import { Ergebnis } from '../../ansicht/Ergebnis.tsx'
 import {
@@ -29,6 +30,7 @@ const BAROMETER_MS = 3 * 60_000 // Rückmeldungen der letzten 3 Minuten zählen
 export default function Praesentieren() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const tafel = useRueckweg()
   const [e, setE] = useState<Ergebnisse | null | undefined>(undefined)
   const [fehler, setFehler] = useState<string | null>(null)
   const [beschaeftigt, setBeschaeftigt] = useState(false)
@@ -121,17 +123,19 @@ export default function Praesentieren() {
     try {
       await beendeSitzung(id)
       senden('aktualisieren')
-      navigate('/leiten', { replace: true, state: { hinweis: 'Sitzung beendet. Alle Antworten wurden gelöscht.' } })
+      // Aus der Lehrraum-Tafel gestartet: nach dem Beenden direkt zurück dorthin
+      if (tafel) zurTafel(tafel)
+      else navigate('/leiten', { replace: true, state: { hinweis: 'Sitzung beendet. Alle Antworten wurden gelöscht.' } })
     } catch (err) {
       setFehler(fehlerText(err))
     }
   }
 
   if (e === undefined)
-    return <Mitte>{fehler ? <Meldung art="fehler">{fehler}</Meldung> : <p className="text-3xl text-white/70">Wird geladen …</p>}</Mitte>
+    return <Mitte tafel={tafel}>{fehler ? <Meldung art="fehler">{fehler}</Meldung> : <p className="text-3xl text-white/70">Wird geladen …</p>}</Mitte>
   if (e === null)
     return (
-      <Mitte>
+      <Mitte tafel={tafel}>
         <p className="text-4xl font-bold">Diese Sitzung gibt es nicht mehr.</p>
         <Link to="/leiten" className="text-2xl text-funk-koralle underline">
           Zu meinen Präsentationen
@@ -150,7 +154,7 @@ export default function Praesentieren() {
     <main className="relative flex h-dvh flex-col gap-3 overflow-hidden px-6 py-4 lg:px-10">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <ZurHomepage />
+          {tafel ? <ZurTafel adresse={tafel} zurueck={zurTafel} /> : <ZurHomepage />}
           <span className="flex items-center gap-2"><Marke /></span>
           <span className="text-xl text-white/70">{e.titel}</span>
         </div>
@@ -272,10 +276,10 @@ export default function Praesentieren() {
   )
 }
 
-function Mitte({ children }: { children: React.ReactNode }) {
+function Mitte({ children, tafel }: { children: React.ReactNode; tafel?: string | null }) {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center gap-6 px-8 text-center">
-      <ZurHomepage ecke />
+      {tafel ? <ZurTafel adresse={tafel} zurueck={zurTafel} ecke /> : <ZurHomepage ecke />}
       {children}
     </main>
   )

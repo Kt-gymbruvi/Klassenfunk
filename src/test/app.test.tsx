@@ -5,6 +5,7 @@ import App from '../App.tsx'
 import type { Folie } from '../lib/folien.ts'
 import { gruppiereWoerter } from '../ansicht/Ergebnis.tsx'
 import type { Ergebnisse, Zustand } from '../lib/daten.ts'
+import { rueckweg, tafelAdresse } from '../lib/tafel.ts'
 import { SPEICHER_URL, abfrage, eingeloggteSession, fakeSpeicher, fakeSupabase, setzeFakeZurueck } from './fakeSupabase.ts'
 
 type Args = Record<string, unknown>
@@ -212,6 +213,41 @@ describe('Präsentieren (Beamer)', () => {
     expect(screen.queryByText('Unpassend')).toBeNull()
     await user.click(screen.getAllByRole('button', { name: /beantwortet/i })[0])
     await waitFor(() => expect(aufrufe('kf_frage_markieren')[0]).toEqual({ p_frage: 2, p_versteckt: false, p_beantwortet: true }))
+  })
+
+  it('aus der Lehrraum-Tafel gestartet: „‹ Tafel“ statt Homepage, schließt den Tab; Beenden führt zurück zur Tafel', async () => {
+    const user = userEvent.setup()
+    sessionStorage.clear()
+    const schliessen = vi.spyOn(window, 'close').mockImplementation(() => undefined)
+    const gehe = vi.fn()
+    const alt = window.location
+    Object.defineProperty(window, 'location', { configurable: true, value: { ...alt, assign: gehe } })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    try {
+      rpcAntworten({ kf_ergebnisse: () => basis() })
+      zeige(`/leiten/sitzung/${SITZUNG}?tafel=frei`)
+      await user.click(await screen.findByRole('button', { name: 'Los geht’s' }))
+      await user.click(screen.getByRole('button', { name: 'Zurück zur Tafel' }))
+      expect(schliessen).toHaveBeenCalledTimes(1)
+      await waitFor(() => expect(gehe).toHaveBeenLastCalledWith('/Lehrraum/#/tafel'))
+      expect(screen.queryByRole('link', { name: 'Zur Homepage' })).toBeNull()
+      await user.click(screen.getByRole('button', { name: 'Beenden' }))
+      await waitFor(() => expect(schliessen).toHaveBeenCalledTimes(2))
+      expect(screen.queryByText('Sitzung beendet. Alle Antworten wurden gelöscht.')).toBeNull()
+    } finally {
+      Object.defineProperty(window, 'location', { configurable: true, value: alt })
+    }
+  })
+
+  it('Rückweg nur aus geprüfter Kennung; ohne Zusatz bleibt „Homepage“', async () => {
+    sessionStorage.clear()
+    expect(tafelAdresse('abc12345')).toBe('/Lehrraum/#/tafel?klasse=abc12345')
+    expect(tafelAdresse('javascript:alert(1)')).toBeNull()
+    expect(rueckweg('../x')).toBeNull()
+    rpcAntworten({ kf_ergebnisse: () => basis() })
+    zeige(`/leiten/sitzung/${SITZUNG}`)
+    expect((await screen.findAllByRole('link', { name: 'Zur Homepage' })).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: 'Zurück zur Tafel' })).toBeNull()
   })
 
   it('Emojis lassen sich am Beamer ein- und ausschalten (und werden gemerkt)', async () => {
