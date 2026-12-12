@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react
 import { Link } from 'react-router-dom'
 import { useAuth } from './lib/auth.tsx'
 import { supabase } from './lib/supabase.ts'
+import { useRueckweg, zurTafel } from './lib/tafel.ts'
 
 const LOGO = `${import.meta.env.BASE_URL}logo.png`
 const LOGO_SYMBOL = `${import.meta.env.BASE_URL}logo-symbol.png`
@@ -120,13 +121,14 @@ export function Meldung({ art, children }: { art: 'fehler' | 'erfolg'; children:
   )
 }
 
-/** Kopfzeile der Lehrkraft-Ansicht mit Abmelden-Knopf. */
+/** Kopfzeile der Lehrkraft-Ansicht mit Abmelden-Knopf; kam die Lehrkraft aus der Lehrraum-Tafel, „‹ Tafel“ statt Homepage. */
 export function LehrkraftKopf({ links }: { links?: ReactNode }) {
   const { session } = useAuth()
+  const tafel = useRueckweg()
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-6">
-        <ZurHomepage />
+        {tafel ? <ZurTafel adresse={tafel} zurueck={zurTafel} /> : <ZurHomepage />}
         <Link to="/" aria-label="Zur Startseite">
           <Logo />
         </Link>

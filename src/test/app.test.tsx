@@ -239,6 +239,25 @@ describe('Präsentieren (Beamer)', () => {
     }
   })
 
+  it('auch die Übersicht der Präsentationen zeigt „‹ Tafel“, wenn die Lehrkraft aus der Tafel kam (gemerkt für den Tab)', async () => {
+    sessionStorage.clear()
+    const { unmount } = zeige('/leiten?tafel=abc12345')
+    expect(await screen.findByRole('button', { name: 'Zurück zur Tafel' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Zur Homepage' })).toBeNull()
+    unmount()
+    zeige('/leiten') // gleicher Tab, Adresse ohne Zusatz
+    expect(await screen.findByRole('button', { name: 'Zurück zur Tafel' })).toBeInTheDocument()
+    sessionStorage.clear()
+  })
+
+  it('Übersicht ohne Tafel: „Homepage“ wie bisher', async () => {
+    sessionStorage.clear()
+    zeige('/leiten')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Abmelden' })).toBeInTheDocument()) // Kopfzeile der Übersicht ist da
+    expect(screen.getByRole('link', { name: 'Zur Homepage' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Zurück zur Tafel' })).toBeNull()
+  })
+
   it('Rückweg nur aus geprüfter Kennung; ohne Zusatz bleibt „Homepage“', async () => {
     sessionStorage.clear()
     expect(tafelAdresse('abc12345')).toBe('/Lehrraum/#/tafel?klasse=abc12345')

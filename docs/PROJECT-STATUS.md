@@ -16,6 +16,10 @@ Tests: 2 Testdateien, 32 Tests grün (`npm test`); Build grün. SQL `kf_001` und
 - **Handy:** Beitritt nur mit PIN (Teilnahme 6 h im localStorage), Antworten ändern, Reaktionen (Emojis) und Tempo-/Verständnis-Barometer über Realtime-Broadcast (nicht gespeichert). Medien werden auf dem Handy nicht gezeigt.
 - **Medien:** Bilder im Bucket `klassenfunk-medien` (auf 1920 px verkleinert, WebP), unbenutzte Bilder > 24 h löscht `raeumeBilderAuf()`.
 
+## Rückweg zur Tafel auch in der Übersicht – 12.12.2026
+- Kam die Lehrkraft aus der Lehrraum-Tafel (`?tafel=` in diesem Tab), zeigt jetzt auch die Kopfzeile der Übersicht und des Editors (`LehrkraftKopf`) „‹ Tafel“ statt „Homepage“ – vorher nur die Beamer-Ansicht. Wer dort landete (z. B. nach „Beenden“ oder über „Klassenfunk öffnen“), kam nicht zurück. Keine Migration.
+- Tests: 2 neue in `app.test.tsx`; 57 Tests grün, Build grün. Nicht im Browser und nicht am iPad geprüft.
+
 ## Lokal, noch nicht veröffentlicht
 - **Wortwolke neu:** Frage in der Mitte, Wörter schweben darum und bleiben in Bewegung (`src/wortwolke.tsx`). Die Wolke füllt den freien Platz (Seitenverhältnis aus der echten Größe, kein Scrollen mehr auf breiten PC-Fenstern) – nur per Test geprüft, **noch nicht im Browser angesehen**.
 - **Wortwolke ohne Verluste (lokal):** Wörter werden bei Platzmangel verkleinert statt weggelassen (Raster-Fallback, Startgrößen nach Gesamtbedarf, bis 100 Wörter, Mindestschrift 1 cqw); Knopf „⛶ Vollbild“ in der Beamer-Kopfzeile. Nur per Test geprüft.
