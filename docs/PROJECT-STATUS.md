@@ -3,11 +3,11 @@
 Stand: 10.11.2026 · live unter https://kt-gymbruvi.github.io/Klassenfunk/ · `main` = `origin/main` (`3d76924`)
 Tests: 2 Testdateien, 32 Tests grün (`npm test`); Build grün. SQL `kf_001` und `kf_002` in Produktion ausgeführt (lesend geprüft).
 
-## Etappe G: Ordner nach Fach › Jahrgang › Thema – 13.12.2026 (Zweig `claude/laughing-tesla-si9m3j`, nicht veröffentlicht)
+## Etappe G: Ordner nach Fach › Jahrgang › Thema – 13.12.2026 (veröffentlicht, SQL kf_003 ausgeführt)
 - „Meine Präsentationen“ mit Baum links (Fach › Jahrgang › Thema wie die Lernangebote und Quizzo), Brotkrumen, Knopf 🗂️ „Einordnen“ (Fach, mehrere Jahrgänge, Thema frei mit Vorschlägen). Neue Präsentation (Adressparameter), Vorlage und Kopie landen im geöffneten Ordner bzw. behalten die Ordnung. Gewählter Ordner im localStorage (`klassenfunk-liste`).
 - Neu `src/lib/ordnung.ts` (eigene Kopie der Quizzo-Datei), Migration **kf_003** (Spalten `fach`, `stufen`, `thema`). Ohne kf_003 lädt die Liste weiter, Einordnen meldet die fehlende Migration.
 - Tests: neue `ordnung.test.tsx`, 2 SQL-Tests; 63 Tests grün, Build grün. Im Chromium (1180 × 820, Attrappe statt Server) angesehen. Nicht geprüft: echtes Supabase, Safari/iPad.
-- **Vor dem Veröffentlichen:** Lehrkraft führt kf_003 im SQL Editor aus. Bestehende Präsentationen stehen danach unter „Alle“ ohne Fach.
+- kf_003 laut Lehrkraft am 13.12.2026 ausgeführt. Bestehende Präsentationen stehen danach unter „Alle“ ohne Fach.
 
 ## Rückweg zur Lehrraum-Tafel – 12.12.2026 (Zweig `claude/brave-archimedes-lfzqbg`, nicht veröffentlicht)
 - Aus der Lehrraum-Tafel gestartet (`?tafel=frei` bzw. `?tafel=<Klassenkennung>`): Die Beamer-Ansicht zeigt **„‹ Tafel“** statt „🏠 Homepage“; der Knopf schließt den Tab (oder öffnet die Tafel im selben Tab). **„Beenden“** führt danach direkt zurück zur Tafel. Ohne den Zusatz unverändert.

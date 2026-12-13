@@ -32,7 +32,7 @@ Etappen A–D sind seit 07.11.2026 veröffentlicht (SQL kf_001 ausgeführt, Kach
 - „Aus Vorlage“: Ein-/Ausstiegstickets als Kopie anlegen, [Platzhalter] ersetzen, Hinweis im Editor.
 - 7 Vorlagen: Einstieg (Vorwissen sammeln, Diagnose, Rückblick), Ausstieg (Mitnehmen & Fragen, Ich-kann-Check, Hinge-Frage, Sport: Wie war die Stunde?).
 
-## Etappe G – Ordner nach Fach › Jahrgang › Thema (SQL kf_003, nicht veröffentlicht)
+## Etappe G – Ordner nach Fach › Jahrgang › Thema ✅ (veröffentlicht 13.12.2026, SQL kf_003 ausgeführt)
 - Präsentationen nach Fach, Jahrgängen (mehrere möglich) und Thema (frei, mit Vorschlägen) einordnen – wie Lernangebote und Quizzo.
 - Baum links, Brotkrumen, Knopf 🗂️ je Präsentation; neue Präsentation, Vorlage und Kopie landen im geöffneten Ordner.
 
