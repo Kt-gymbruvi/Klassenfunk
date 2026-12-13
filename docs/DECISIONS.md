@@ -40,3 +40,7 @@ Neue Entscheidungen oben anfügen: Datum, Entscheidung, Grund, verworfene Altern
 - Vorlagen liegen in `src/lib/vorlagen.ts`, nicht in der Datenbank: keine Migration, keine RLS-Fragen, versioniert mit dem Code. „Aus Vorlage“ nutzt denselben Speicherweg wie „Kopieren“ (`kf_praesentation_speichern` mit `p_id = null`); danach ist es eine ganz normale Präsentation der Lehrkraft.
 - Tests prüfen jede Vorlage gegen `pruefePraesentation` und gegen `kf_folie_gueltig` (PGlite).
 - Folien haben kein Notizfeld – Lösungen von Umfragen stehen daher nicht in der Vorlage (Umfragen kennen ohnehin kein „richtig“).
+
+## 2026-12-13 – Ordnung nach Fach › Jahrgang › Thema
+- Wunsch der Lehrkraft: Präsentationen ordnen wie die Lernangebote. Spalten `fach`, `stufen` (mehrere Jahrgänge), `thema` (freier Text ≤ 60) an `kf_praesentationen` (kf_003); Kennungen wie `lernangebote` und Quizzo (Migration 025). Thema frei statt fester Liste, damit Sport und andere Fächer eigene Themen haben.
+- Logik in `src/lib/ordnung.ts` – bewusst eine Kopie der Quizzo-Datei (Repos teilen keinen Code).

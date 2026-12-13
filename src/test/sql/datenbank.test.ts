@@ -50,6 +50,21 @@ describe('Klassenfunk-Datenbank', () => {
     })
   })
 
+  describe('Fach, Jahrgang, Thema (kf_003)', () => {
+    it('Lehrkraft ordnet eigene Präsentationen ein, fremde nicht', async () => {
+      await als(db, A, 'update public.kf_praesentationen set fach = $1, stufen = $2, thema = $3 where id = $4', ['bio', ['10'], 'Genetik', praes])
+      await als(db, B, "update public.kf_praesentationen set fach = 'sport', thema = 'Gehackt' where id = $1", [praes])
+      expect(await als(db, A, 'select fach, stufen, thema from public.kf_praesentationen where id = $1', [praes])).toEqual([{ fach: 'bio', stufen: ['10'], thema: 'Genetik' }])
+    })
+    it('nimmt nur gültige Angaben an', async () => {
+      const setze = (spalte: string, wert: unknown) => als(db, A, `update public.kf_praesentationen set ${spalte} = $1 where id = $2`, [wert, praes])
+      await expect(setze('fach', 'Bio!')).rejects.toThrow(/check/)
+      await expect(setze('stufen', ['7 a'])).rejects.toThrow(/check/)
+      await expect(setze('thema', 'x'.repeat(61))).rejects.toThrow(/check/)
+      await expect(setze('thema', ' Genetik')).rejects.toThrow(/check/)
+    })
+  })
+
   it('alle Vorlagen bestehen die Datenbankprüfung (kf_folie_gueltig)', async () => {
     for (const v of VORLAGEN) {
       const id = await rpc<string>(db, A, 'kf_praesentation_speichern', [null, titelAusVorlage(v), json(folienAusVorlage(v))])

@@ -24,7 +24,7 @@ Klassenfunk ist eine Live-Abstimmungs-App für den Schulunterricht (Wortwolke, U
 
 ## Datenbank
 - Änderungen als SQL-Dateien `supabase/migrations/kf_NNN_*.sql`; die Lehrkraft führt sie im SQL Editor aus (Anleitung: `supabase/EINRICHTUNG.md`).
-- Präsentationen (`kf_praesentationen`, `kf_folien`) gehören der Lehrkraft (RLS über `besitzer_id`). Folientypen und ihr JSON-Format: `src/lib/folien.ts`, geprüft von `kf_folie_gueltig()`.
+- Präsentationen (`kf_praesentationen`, `kf_folien`) gehören der Lehrkraft (RLS über `besitzer_id`). Geordnet nach Fach › Jahrgang › Thema wie Lernangebote und Quizzo (`fach`, `stufen` text[], `thema` frei; Migration kf_003, Logik in `src/lib/ordnung.ts`). Folientypen und ihr JSON-Format: `src/lib/folien.ts`, geprüft von `kf_folie_gueltig()`.
 - Live-Sitzungen: `kf_sitzungen` (PIN, Folien-Schnappschuss), `kf_teilnehmer` (nur Kennung + Token), `kf_antworten`, `kf_fragen`, `kf_stimmen`.
 - Schüler haben keinen Tabellenzugriff; sie nutzen nur `kf_beitreten`, `kf_zustand`, `kf_antworten`, `kf_frage_stellen`, `kf_frage_stimmen` (security definer, Teilnehmer-Token).
 - Info-Folien können ein Medium haben (`inhalt.medium`: hochgeladenes Bild oder YouTube-Video, geprüft von `kf_medium_gueltig()`, Migration kf_002). Bilder liegen im eigenen Storage-Bucket `klassenfunk-medien` (öffentlich lesbar, Schreiben nur im Ordner `<auth.uid()>/`) – bewusst nicht im Quizzo-Bucket, weil Quizzo dort unbenutzte Dateien löscht. Unbenutzte Bilder (älter als 24 h) löscht `raeumeBilderAuf()` (`src/lib/medien.ts`). Medien nur am Beamer, nie auf den Handys; YouTube über youtube-nocookie.com.

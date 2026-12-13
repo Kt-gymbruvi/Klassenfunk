@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { bereinigeFolie, type Folie } from './folien.ts'
 import { db, supabase } from './supabase.ts'
+import { pruefeOrdnung, type Ordnung } from './ordnung.ts'
 
 async function aufruf<T>(funktion: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await db().rpc(funktion, args)
@@ -11,17 +12,45 @@ async function aufruf<T>(funktion: string, args: Record<string, unknown>): Promi
 }
 
 // ---------- Präsentationen ----------
-export type PraesentationKurz = { id: string; titel: string; geaendert_am: string; anzahlFolien: number }
+export type PraesentationKurz = Ordnung & { id: string; titel: string; geaendert_am: string; anzahlFolien: number }
+
+type PraesentationZeile = {
+  id: string
+  titel: string
+  geaendert_am: string
+  fach?: string | null
+  stufen?: string[] | null
+  thema?: string | null
+  kf_folien: { count: number }[] | null
+}
 
 export async function ladePraesentationen(): Promise<PraesentationKurz[]> {
-  const { data, error } = await db().from('kf_praesentationen').select('id, titel, geaendert_am, kf_folien(count)').order('geaendert_am', { ascending: false })
+  const abfrage = (spalten: string) => db().from('kf_praesentationen').select(spalten).order('geaendert_am', { ascending: false })
+  let { data, error } = await abfrage('id, titel, geaendert_am, fach, stufen, thema, kf_folien(count)')
+  // Datenbank noch ohne Migration kf_003 (Fach/Jahrgang/Thema): ohne die neuen Spalten laden
+  if (error && /fach|stufen|thema/.test(error.message ?? '')) ({ data, error } = await abfrage('id, titel, geaendert_am, kf_folien(count)'))
   if (error) throw error
-  return ((data ?? []) as unknown as { id: string; titel: string; geaendert_am: string; kf_folien: { count: number }[] | null }[]).map((p) => ({
+  return ((data ?? []) as unknown as PraesentationZeile[]).map((p) => ({
     id: p.id,
     titel: p.titel,
     geaendert_am: p.geaendert_am,
     anzahlFolien: p.kf_folien?.[0]?.count ?? 0,
+    fach: p.fach ?? null,
+    stufen: p.stufen ?? [],
+    thema: p.thema ?? null,
   }))
+}
+
+/** Präsentation einordnen (Fach, Jahrgänge, Thema). Das Änderungsdatum bleibt. Liefert die bereinigte Ordnung. */
+export async function ordnePraesentationEin(id: string, ordnung: Ordnung): Promise<Ordnung> {
+  const o = pruefeOrdnung(ordnung)
+  const { error } = await db().from('kf_praesentationen').update({ fach: o.fach, stufen: o.stufen, thema: o.thema }).eq('id', id)
+  if (error) {
+    if (/fach|stufen|thema/.test(error.message ?? ''))
+      throw new Error('Die Datenbank kennt Fach, Jahrgang und Thema noch nicht – bitte Migration kf_003 im Supabase SQL Editor ausführen.')
+    throw error
+  }
+  return o
 }
 
 export async function ladePraesentation(id: string): Promise<{ titel: string; folien: Folie[] }> {

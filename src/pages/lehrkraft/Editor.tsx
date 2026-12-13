@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Knopf, LehrkraftKopf } from '../../components.tsx'
-import { ladePraesentation, speicherePraesentation } from '../../lib/daten.ts'
+import { ladePraesentation, ordnePraesentationEin, speicherePraesentation } from '../../lib/daten.ts'
+import { istLeer, ordnungAusParameter } from '../../lib/ordnung.ts'
 import { FOLIENTYPEN, GRENZEN, TYP_REIHENFOLGE, neueFolie, pruefePraesentation, wechsleTyp, type Folie, type FolienTyp } from '../../lib/folien.ts'
 import { raeumeBilderAuf } from '../../lib/medien.ts'
 import { fehlerText } from '../../lib/supabase.ts'
@@ -15,6 +16,8 @@ export default function Editor() {
   const { id } = useParams()
   const neu = id === 'neu'
   const navigate = useNavigate()
+  // „+ Neue Präsentation“ in einem geöffneten Ordner: Fach/Jahrgang/Thema kommen als Parameter mit
+  const [params] = useSearchParams()
   const [titel, setTitel] = useState('')
   const [folien, setFolien] = useState<Folie[] | null>(neu ? [neueFolie('wortwolke')] : null)
   const [fehler, setFehler] = useState<string[]>([])
@@ -45,7 +48,9 @@ export default function Editor() {
     if (probleme.length) return setFehler(probleme)
     setSpeichert(true)
     try {
-      await speicherePraesentation(neu ? null : id!, titel, folien)
+      const neueId = await speicherePraesentation(neu ? null : id!, titel, folien)
+      const ordnung = ordnungAusParameter(params)
+      if (neu && !istLeer(ordnung)) await ordnePraesentationEin(neueId, ordnung).catch(() => undefined)
       void raeumeBilderAuf()
       navigate('/leiten', { state: { hinweis: `„${titel.trim()}“ wurde gespeichert.` } })
     } catch (e) {

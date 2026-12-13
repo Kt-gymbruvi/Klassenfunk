@@ -13,6 +13,10 @@ Danach gibt es im **Table Editor** die Tabellen `kf_praesentationen`, `kf_folien
 Genauso den Inhalt von [`migrations/kf_002_medien.sql`](migrations/kf_002_medien.sql) ausführen. Erwartet: „Success. No rows returned“.
 Danach gibt es unter **Storage** den Bucket `klassenfunk-medien` (öffentlich). Quizzo-Bilder werden nicht verändert.
 
+## 1c. Präsentationen nach Fach, Jahrgang und Thema ordnen (Etappe G)
+Genauso den Inhalt von [`migrations/kf_003_ordnung.sql`](migrations/kf_003_ordnung.sql) ausführen – **bevor** die neue App-Version veröffentlicht wird
+(sonst lässt sich nichts einordnen; die Liste lädt trotzdem). Fügt nur drei Spalten an `kf_praesentationen` hinzu.
+
 ## 2. Adresse erlauben (optional)
 **Authentication → URL Configuration → Redirect URLs** → Add URL: `https://kt-gymbruvi.github.io/Klassenfunk/`
 
