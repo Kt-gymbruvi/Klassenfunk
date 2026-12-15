@@ -6,7 +6,7 @@ Klassenfunk ist eine Live-Abstimmungs-App für den Schulunterricht (Wortwolke, U
 
 ## Technik
 - Statische Web-App: Vite 8 + React 19 + TypeScript + Tailwind CSS v4, React Router (HashRouter), `@supabase/supabase-js` v2, `qrcode`. Tests: Vitest + Testing Library, PGlite.
-- Code: `src/pages/` (Startseite, Mitmachen = Handy), `src/pages/lehrkraft/` (Anmelden, Liste, Editor, MedienFeld, Praesentieren = Beamer, Passwort), `src/ansicht/Ergebnis.tsx` (Ergebnisse je Folientyp), `src/lib/` (`daten.ts` Datenzugriff/Echtzeit, `folien.ts` Folienformat, `medien.ts`, `auth.tsx`, `supabase.ts`).
+- Code: `src/pages/` (Startseite, Mitmachen = Handy), `src/pages/lehrkraft/` (Anmelden, Liste, Editor, MedienFeld, Praesentieren = Beamer, Passwort), `src/ansicht/Ergebnis.tsx` (Ergebnisse je Folientyp), `src/lib/` (`daten.ts` Datenzugriff/Echtzeit, `folien.ts` Folienformat, `datei.ts` Import/Export `.klassenfunk.json` (Format: `docs/DATEIFORMAT.md`), `medien.ts`, `auth.tsx`, `supabase.ts`).
 - Hosting: GitHub Pages unter https://kt-gymbruvi.github.io/Klassenfunk/ (Basis-Pfad `/Klassenfunk/`).
 - Deployment automatisch per GitHub Actions (`.github/workflows/deploy.yml`) bei Push auf `main`.
 - Daten, Lehrkraft-Login und Echtzeit über dieselbe Supabase-Datenbank wie Quizzo (Region Frankfurt). Alle Klassenfunk-Tabellen und -Funktionen beginnen mit `kf_`. Kein eigener Server.

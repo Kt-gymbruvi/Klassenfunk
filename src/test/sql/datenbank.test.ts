@@ -1,6 +1,8 @@
 // @vitest-environment node
 import type { PGlite } from '@electric-sql/pglite'
 import { VORLAGEN, folienAusVorlage, titelAusVorlage } from '../../lib/vorlagen.ts'
+import { importierePraesentation } from '../../lib/datei.ts'
+import { readFileSync } from 'node:fs'
 import { ANONYM, LEHRKRAFT_A, LEHRKRAFT_B, als, lehrkraft, neueDatenbank, rpc } from './datenbank.ts'
 
 const A = lehrkraft(LEHRKRAFT_A)
@@ -69,6 +71,32 @@ describe('Klassenfunk-Datenbank', () => {
     for (const v of VORLAGEN) {
       const id = await rpc<string>(db, A, 'kf_praesentation_speichern', [null, titelAusVorlage(v), json(folienAusVorlage(v))])
       expect(await als(db, A, 'select count(*)::int as n from public.kf_folien where praesentation_id = $1', [id])).toEqual([{ n: v.folien.length }])
+    }
+  })
+
+  it('importierte Dateien bestehen die Datenbankprüfung – das Beispiel und eine Datei mit allen Höchstwerten', async () => {
+    const beispiel = importierePraesentation(readFileSync('beispiele/alle-folientypen.klassenfunk.json', 'utf-8'))
+    const x = (n: number) => 'x'.repeat(n)
+    const grenzen = importierePraesentation(
+      JSON.stringify({
+        titel: x(200),
+        folien: [
+          { typ: 'auswahl', text: x(300), optionen: Array.from({ length: 8 }, (_, i) => `${i}${x(119)}`), mehrfach: true },
+          { typ: 'wortwolke', text: 'a', woerter: 1 },
+          { typ: 'offen', text: 'a', max_zeichen: 280, mehrfach: true },
+          { typ: 'offen', text: 'a', max_zeichen: 20 },
+          { typ: 'skala', text: 'a', aussagen: Array.from({ length: 6 }, (_, i) => `${i}${x(119)}`), links: x(40), rechts: x(40) },
+          { typ: 'rangfolge', text: 'a', elemente: Array.from({ length: 8 }, (_, i) => `${i}${x(79)}`) },
+          { typ: 'punkte', text: 'a', optionen: Array.from({ length: 8 }, (_, i) => `${i}${x(79)}`) },
+          { typ: 'raster', text: 'a', elemente: Array.from({ length: 6 }, (_, i) => `${i}${x(59)}`), x: [x(30), x(30)], y: [x(30), x(30)] },
+          { typ: 'info', text: 'a', infotext: x(1000), medium: { art: 'bild', url: 'https://upload.wikimedia.org/a.png' } },
+        ],
+      }),
+    )
+    for (const e of [beispiel, grenzen]) {
+      expect(e.fehler).toEqual([])
+      const id = await rpc<string>(db, A, 'kf_praesentation_speichern', [null, e.titel, json(e.folien)])
+      expect(await als(db, A, 'select count(*)::int as n from public.kf_folien where praesentation_id = $1', [id])).toEqual([{ n: e.folien.length }])
     }
   })
 

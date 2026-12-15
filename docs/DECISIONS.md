@@ -41,6 +41,11 @@ Neue Entscheidungen oben anfügen: Datum, Entscheidung, Grund, verworfene Altern
 - Tests prüfen jede Vorlage gegen `pruefePraesentation` und gegen `kf_folie_gueltig` (PGlite).
 - Folien haben kein Notizfeld – Lösungen von Umfragen stehen daher nicht in der Vorlage (Umfragen kennen ohnehin kein „richtig“).
 
+## 2026-12-15 – Präsentationen als Datei (`.klassenfunk.json`)
+- Wunsch der Lehrkraft: Präsentationen sollen sich (z. B. von Claude bei der Unterrichtsplanung) als Datei erzeugen und einlesen lassen. Aufbau bewusst wie das Quizzo-Format (`format`, `version`, `titel`, Liste; Inhalt flach in der Folie), damit eine Anleitung für beide reicht. Der Fließtext der Info-Folie heißt `infotext`, weil `text` schon die Überschrift ist.
+- Großzügig beim Lesen (Standardwerte des Editors, Namen wie „Umfrage“, verschachteltes `inhalt`), streng beim Prüfen: alle Grenzen von `kf_folie_gueltig` werden vorher geprüft und je Folie gemeldet. Unbekannte Folientypen werden abgelehnt, nicht stillschweigend umgedeutet.
+- Fach/Jahrgang/Thema stehen optional in der Datei; nur bekannte Kennungen werden übernommen. Medien-`pfad` bleibt erhalten (so zählt ein eigenes Bild beim Aufräumen weiter als benutzt).
+
 ## 2026-12-13 – Ordnung nach Fach › Jahrgang › Thema
 - Wunsch der Lehrkraft: Präsentationen ordnen wie die Lernangebote. Spalten `fach`, `stufen` (mehrere Jahrgänge), `thema` (freier Text ≤ 60) an `kf_praesentationen` (kf_003); Kennungen wie `lernangebote` und Quizzo (Migration 025). Thema frei statt fester Liste, damit Sport und andere Fächer eigene Themen haben.
 - Logik in `src/lib/ordnung.ts` – bewusst eine Kopie der Quizzo-Datei (Repos teilen keinen Code).

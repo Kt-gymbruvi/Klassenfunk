@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Knopf, LehrkraftKopf, Meldung } from '../../components.tsx'
 import {
@@ -11,6 +11,7 @@ import {
   type PraesentationKurz,
 } from '../../lib/daten.ts'
 import { raeumeBilderAuf } from '../../lib/medien.ts'
+import { MAX_DATEI, dateiName, exportierePraesentation, importierePraesentation } from '../../lib/datei.ts'
 import { fehlerText } from '../../lib/supabase.ts'
 import {
   ALLE,
@@ -63,6 +64,8 @@ export default function Liste() {
   const [legtAn, setLegtAn] = useState(false)
   const [wahl, setWahl] = useState<Wahl>(gemerkt)
   const [einordnen, setEinordnen] = useState<PraesentationKurz | null>(null)
+  const [importFehler, setImportFehler] = useState<string[] | null>(null)
+  const dateiWahl = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     try {
@@ -150,6 +153,45 @@ export default function Liste() {
       setLegtAn(false)
     }
   }
+  async function exportieren(p: PraesentationKurz) {
+    try {
+      const v = await ladePraesentation(p.id)
+      const blob = new Blob([JSON.stringify(exportierePraesentation(v.titel, v.folien, p), null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = dateiName(v.titel)
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      setFehler(fehlerText(e))
+    }
+  }
+  async function importieren(e: ChangeEvent<HTMLInputElement>) {
+    const datei = e.target.files?.[0]
+    e.target.value = ''
+    if (!datei) return
+    setHinweis(null)
+    setFehler(null)
+    setImportFehler(null)
+    try {
+      if (datei.size > MAX_DATEI) throw new Error('Die Datei ist zu groß (höchstens 2 MB).')
+      const ergebnis = importierePraesentation(await datei.text(), datei.name.replace(/(\.klassenfunk)?\.json$/i, ''))
+      if (ergebnis.fehler.length) {
+        setImportFehler([`Die Datei „${datei.name}“ wurde nicht importiert:`, ...ergebnis.fehler])
+        return
+      }
+      const id = await speicherePraesentation(null, ergebnis.titel, ergebnis.folien)
+      // Fach/Jahrgang/Thema aus der Datei, sonst der gerade geöffnete Ordner
+      const ziel = ergebnis.ordnung ?? ordnungAusWahl(wahl)
+      if (!istLeer(ziel) && typeof id === 'string') await ordnePraesentationEin(id, ziel).catch(() => undefined)
+      const n = ergebnis.folien.length
+      setHinweis(`„${ergebnis.titel}“ wurde importiert (${n} ${n === 1 ? 'Folie' : 'Folien'}).`)
+      laden()
+    } catch (err) {
+      setFehler(meldungAus(err))
+    }
+  }
   async function loeschen(p: PraesentationKurz) {
     if (!window.confirm(`Präsentation „${p.titel}“ wirklich löschen? Das kann nicht rückgängig gemacht werden.`)) return
     try {
@@ -182,6 +224,17 @@ export default function Liste() {
           <Knopf art="leise" onClick={() => setVorlagenOffen((o) => !o)} aria-expanded={vorlagenOffen} className="!px-6 !py-3">
             ⧉ Aus Vorlage
           </Knopf>
+          <Knopf art="leise" onClick={() => dateiWahl.current?.click()} className="!px-6 !py-3">
+            ⤒ Importieren
+          </Knopf>
+          <input
+            ref={dateiWahl}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={importieren}
+            aria-label="Präsentations-Datei importieren"
+          />
           <Link
             to={`/leiten/praesentation/neu${ordnungAlsParameter(ordnungAusWahl(wahl))}`}
             className="rounded-2xl bg-funk-koralle px-6 py-3 text-xl font-extrabold text-funk-petrol-dark shadow-[0_5px_0_var(--color-funk-koralle-dark)] active:translate-y-1 active:shadow-none"
@@ -193,11 +246,21 @@ export default function Liste() {
       {vorlagenOffen && <Vorlagenwahl waehle={ausVorlage} gesperrt={legtAn} />}
       {hinweis && <Meldung art="erfolg">{hinweis}</Meldung>}
       {fehler && <Meldung art="fehler">{fehler}</Meldung>}
+      {importFehler && (
+        <div role="alert" className="rounded-xl bg-red-500/20 px-4 py-3 text-lg font-semibold text-red-100 ring-2 ring-red-400/60">
+          <p className="font-bold">{importFehler[0]}</p>
+          <ul className="mt-1 list-disc pl-6 font-normal">
+            {importFehler.slice(1).map((m, i) => (
+              <li key={i}>{m}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {liste === null && !fehler && <p className="text-2xl text-white/70">Wird geladen …</p>}
       {liste?.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-3xl border-3 border-dashed border-white/25 px-6 py-16 text-center">
           <p className="text-3xl font-bold">Noch keine Präsentationen</p>
-          <p className="text-xl text-white/70">Lege mit „+ Neue Präsentation“ deine erste an – zum Beispiel eine Wortwolke zum Einstieg.</p>
+          <p className="text-xl text-white/70">Lege mit „+ Neue Präsentation“ deine erste an – zum Beispiel eine Wortwolke zum Einstieg – oder importiere eine Präsentations-Datei.</p>
         </div>
       )}
       {liste && liste.length > 0 && (
@@ -296,6 +359,9 @@ export default function Liste() {
                       </Knopf>
                       <Knopf art="leise" onClick={() => kopieren(p)} className="!px-4 !py-3 !text-lg" aria-label={`${p.titel} kopieren`}>
                         ⧉
+                      </Knopf>
+                      <Knopf art="leise" onClick={() => exportieren(p)} className="!px-4 !py-3 !text-lg" aria-label={`${p.titel} exportieren`} title="Als Datei exportieren">
+                        ⤓
                       </Knopf>
                       <Knopf art="leise" onClick={() => loeschen(p)} className="!px-4 !py-3 !text-lg" aria-label={`${p.titel} löschen`}>
                         🗑

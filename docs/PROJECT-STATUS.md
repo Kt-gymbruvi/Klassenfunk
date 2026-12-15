@@ -3,6 +3,12 @@
 Stand: 10.11.2026 · live unter https://kt-gymbruvi.github.io/Klassenfunk/ · `main` = `origin/main` (`3d76924`)
 Tests: 2 Testdateien, 32 Tests grün (`npm test`); Build grün. SQL `kf_001` und `kf_002` in Produktion ausgeführt (lesend geprüft).
 
+## Etappe H: Präsentationen als Datei importieren/exportieren – 15.12.2026 (Zweig `claude/lucid-davinci-uu6m2g`, nicht veröffentlicht)
+- Wunsch der Lehrkraft: Claude soll bei der Unterrichtsplanung Klassenfunk-Präsentationen als Datei liefern können (wie `.quizzo.json`).
+- „Meine Präsentationen“: Knopf **⤒ Importieren** (Datei `.klassenfunk.json`, höchstens 2 MB) und **⤓** je Präsentation (Export mit Fach/Jahrgang/Thema). Import ordnet nach Fach/Jahrgang/Thema der Datei ein, sonst in den geöffneten Ordner; fehlerhafte Dateien werden mit Liste aller Probleme abgelehnt, nichts wird gespeichert.
+- Neu `src/lib/datei.ts`, `docs/DATEIFORMAT.md`, `beispiele/alle-folientypen.klassenfunk.json`; geändert `Liste.tsx`. Keine Migration (gespeichert wird über `kf_praesentation_speichern`).
+- Tests: neue `datei.test.tsx` (11 Tests: Beispiel, Hin und zurück, Standardwerte und Namen aus dem Editor, Fehler je Folie, unbekannter Typ, fremde/kaputte/neuere/zu große Dateien, Titel aus Dateiname, Dateiname; Liste: Import mit Einordnen, fehlerhafte Datei, Export) und 1 SQL-Test (Beispiel und Datei mit allen Höchstwerten bestehen `kf_folie_gueltig`). 75 Tests grün, Build grün. **Nicht geprüft:** im Browser angesehen (Liste braucht Anmeldung), echtes Supabase, Safari/iPad (Dateiwahl).
+
 ## Etappe G: Ordner nach Fach › Jahrgang › Thema – 13.12.2026 (veröffentlicht, SQL kf_003 ausgeführt)
 - „Meine Präsentationen“ mit Baum links (Fach › Jahrgang › Thema wie die Lernangebote und Quizzo), Brotkrumen, Knopf 🗂️ „Einordnen“ (Fach, mehrere Jahrgänge, Thema frei mit Vorschlägen). Neue Präsentation (Adressparameter), Vorlage und Kopie landen im geöffneten Ordner bzw. behalten die Ordnung. Gewählter Ordner im localStorage (`klassenfunk-liste`).
 - Neu `src/lib/ordnung.ts` (eigene Kopie der Quizzo-Datei), Migration **kf_003** (Spalten `fach`, `stufen`, `thema`). Ohne kf_003 lädt die Liste weiter, Einordnen meldet die fehlende Migration.

@@ -1,0 +1,19 @@
+{
+  "format": "klassenfunk-praesentation",
+  "version": 1,
+  "titel": "Beispiel: alle Folientypen",
+  "fach": "bio",
+  "stufen": ["8"],
+  "thema": "Enzyme",
+  "folien": [
+    { "typ": "info", "text": "Heute: Enzyme", "infotext": "Warum wird Brot im Mund süß, wenn man lange kaut?" },
+    { "typ": "wortwolke", "text": "Woran denkst du bei „Enzym“?", "woerter": 3 },
+    { "typ": "auswahl", "text": "Was passiert mit einem Enzym nach der Reaktion?", "optionen": ["Es wird verbraucht.", "Es liegt unverändert vor.", "Es wird zum Produkt.", "Es zerfällt in Aminosäuren."], "mehrfach": false },
+    { "typ": "offen", "text": "Stelle eine Hypothese auf: Warum wird Brot beim Kauen süß?", "max_zeichen": 200, "mehrfach": false },
+    { "typ": "skala", "text": "Wie sicher bist du?", "aussagen": ["Ich kann das Schlüssel-Schloss-Prinzip erklären.", "Ich kann die Temperaturabhängigkeit erklären."], "links": "gar nicht", "rechts": "sicher" },
+    { "typ": "rangfolge", "text": "Ordne nach der Reihenfolge im Experiment.", "elemente": ["Stärkelösung ansetzen", "Speichel zugeben", "Iodprobe durchführen"] },
+    { "typ": "punkte", "text": "Welche Frage sollen wir zuerst klären?", "optionen": ["Warum gibt es ein Temperaturoptimum?", "Wie erkennt ein Enzym sein Substrat?", "Was passiert bei Fieber?"] },
+    { "typ": "raster", "text": "Ordne die Versuchsideen ein.", "elemente": ["Iodprobe", "Temperaturreihe", "pH-Reihe"], "x": ["wenig Aufwand", "viel Aufwand"], "y": ["wenig Aussagekraft", "viel Aussagekraft"] },
+    { "typ": "fragen", "text": "Was ist für dich noch unklar?" }
+  ]
+}
