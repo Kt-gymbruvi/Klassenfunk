@@ -36,7 +36,7 @@ Etappen A–D sind seit 07.11.2026 veröffentlicht (SQL kf_001 ausgeführt, Kach
 - Präsentationen nach Fach, Jahrgängen (mehrere möglich) und Thema (frei, mit Vorschlägen) einordnen – wie Lernangebote und Quizzo.
 - Baum links, Brotkrumen, Knopf 🗂️ je Präsentation; neue Präsentation, Vorlage und Kopie landen im geöffneten Ordner.
 
-## Etappe H – Präsentationen als Datei (Zweig, nicht veröffentlicht)
+## Etappe H – Präsentationen als Datei ✅ (veröffentlicht 15.12.2026)
 - Import/Export `.klassenfunk.json` in „Meine Präsentationen“, Format in `docs/DATEIFORMAT.md`.
 
 ## Ideen für später

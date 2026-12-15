@@ -3,7 +3,7 @@
 Stand: 10.11.2026 · live unter https://kt-gymbruvi.github.io/Klassenfunk/ · `main` = `origin/main` (`3d76924`)
 Tests: 2 Testdateien, 32 Tests grün (`npm test`); Build grün. SQL `kf_001` und `kf_002` in Produktion ausgeführt (lesend geprüft).
 
-## Etappe H: Präsentationen als Datei importieren/exportieren – 15.12.2026 (Zweig `claude/lucid-davinci-uu6m2g`, nicht veröffentlicht)
+## Etappe H: Präsentationen als Datei importieren/exportieren – 15.12.2026 (veröffentlicht 15.12.2026, keine Migration)
 - Wunsch der Lehrkraft: Claude soll bei der Unterrichtsplanung Klassenfunk-Präsentationen als Datei liefern können (wie `.quizzo.json`).
 - „Meine Präsentationen“: Knopf **⤒ Importieren** (Datei `.klassenfunk.json`, höchstens 2 MB) und **⤓** je Präsentation (Export mit Fach/Jahrgang/Thema). Import ordnet nach Fach/Jahrgang/Thema der Datei ein, sonst in den geöffneten Ordner; fehlerhafte Dateien werden mit Liste aller Probleme abgelehnt, nichts wird gespeichert.
 - Neu `src/lib/datei.ts`, `docs/DATEIFORMAT.md`, `beispiele/alle-folientypen.klassenfunk.json`; geändert `Liste.tsx`. Keine Migration (gespeichert wird über `kf_praesentation_speichern`).
